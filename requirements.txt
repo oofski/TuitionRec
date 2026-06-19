@@ -1,0 +1,7 @@
+# IBW Reconciliation App — runtime dependencies
+# Pinned to compatible ranges for reproducible Windows builds.
+PyQt6>=6.6,<7
+openpyxl>=3.1,<4
+pandas>=2.0,<3
+xlrd==2.0.1            # legacy .xls reading (Advantage export)
+rapidfuzz>=3.5,<4

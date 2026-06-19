@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+
+# PyInstaller / build output
+build/
+dist/
+Output/
+*.manifest
+*.spec.bak
+
+# Local app data / databases
+*.db
+*.db-journal
+data.db
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
