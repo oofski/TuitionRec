@@ -74,6 +74,65 @@ def build_match_results(
     return sorted(by_norm.values(), key=lambda m: matching.normalize_name(m.source_name))
 
 
+def import_roster_from_advantage(
+    db: Database,
+    school: str,
+    attendance: List[AdvAttendance],
+    only_currently_attending: bool = False,
+) -> Dict[str, dict]:
+    """Add/refresh roster students from Advantage attendance (spec §7 / v0.0.2).
+
+    A single Advantage upload covers every program at a school; this groups the
+    extracted students by their mapped program and inserts new ones / updates
+    the status of existing ones (matched by normalised name).  Tuition, kit and
+    program hours are left untouched for existing students and defaulted for new
+    ones (those come from QuickBooks / the roster editor, not Advantage).
+
+    Returns {program: {"added": n, "updated": m, "skipped": k}}.
+    """
+    stats: Dict[str, dict] = {}
+    roster_cache: Dict[str, Dict[str, Student]] = {}
+
+    def roster_for(program: str) -> Dict[str, Student]:
+        if program not in roster_cache:
+            roster_cache[program] = {
+                matching.normalize_name(s.name): s
+                for s in db.get_students(school, program)
+            }
+        return roster_cache[program]
+
+    for att in attendance:
+        program = att.program
+        bucket = stats.setdefault(program, {"added": 0, "updated": 0, "skipped": 0})
+
+        if only_currently_attending and "attend" not in (att.status or "").lower():
+            bucket["skipped"] += 1
+            continue
+
+        existing = roster_for(program)
+        key = matching.normalize_name(att.name)
+        if key in existing:
+            student = existing[key]
+            if att.status and student.status != att.status:
+                student.status = att.status
+                db.update_student(student)
+            bucket["updated"] += 1
+        else:
+            new_student = Student(
+                id=None,
+                name=att.name,
+                school=school,
+                program=program,
+                status=att.status or "Active",
+            )
+            new_id = db.add_student(new_student)
+            new_student.id = new_id
+            existing[key] = new_student
+            bucket["added"] += 1
+
+    return stats
+
+
 def reconcile(
     db: Database,
     school: str,

@@ -7,7 +7,7 @@
 ; The CI workflow passes the version read from ibwrecon\__init__.py.
 
 #ifndef AppVersion
-  #define AppVersion "0.0.1"
+  #define AppVersion "0.0.2"
 #endif
 
 #define AppName "IBW Reconciliation App"

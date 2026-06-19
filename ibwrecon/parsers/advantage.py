@@ -70,18 +70,17 @@ def _is_student_id(value) -> bool:
         return False
 
 
-def parse_rows(
+def _iter_attendance(
     rows: Sequence[Sequence],
     school: str,
-    program: str,
-    rules: Optional[list] = None,
-) -> List[AdvAttendance]:
-    """Extract attendance rows for one school+program from a row matrix.
+    rules: Optional[list],
+):
+    """Yield an AdvAttendance for every student under a *mapped* program section.
 
-    Tracks the current 'Program Version:' section header and maps it to a
-    program; only rows under a version mapping to `program` are returned.
+    Tracks the current 'Program Version:' header and maps it to a reconciliation
+    program; rows under an unmapped (e.g. IBTC legacy) section are skipped.
+    Each yielded item carries the program it was mapped to.
     """
-    results: List[AdvAttendance] = []
     current_version = ""
     current_program: Optional[str] = None
 
@@ -101,26 +100,50 @@ def parse_rows(
             continue
         if not _is_student_id(row[COL_ID]):
             continue
-        if current_program != program:
-            continue  # student belongs to a different program section
+        if current_program is None:
+            continue  # unmapped section (e.g. IBTC legacy) -> skip in V1
 
         status = _cell_str(row[COL_STATUS]) if len(row) > COL_STATUS else ""
         monthly = _to_float(row[COL_MONTH_HRS]) if len(row) > COL_MONTH_HRS else 0.0
         cumulative = _to_float(row[COL_CUMUL_HRS]) if len(row) > COL_CUMUL_HRS else 0.0
 
-        results.append(
-            AdvAttendance(
-                student_id=_cell_str(row[COL_ID]),
-                name=name_cell,
-                school=school,
-                program=program,
-                status=status or "Active",
-                monthly_hours=round(monthly, 2),
-                cumulative_hours=round(cumulative, 2),
-                program_version=current_version,
-            )
+        yield AdvAttendance(
+            student_id=_cell_str(row[COL_ID]),
+            name=name_cell,
+            school=school,
+            program=current_program,
+            status=status or "Active",
+            monthly_hours=round(monthly, 2),
+            cumulative_hours=round(cumulative, 2),
+            program_version=current_version,
         )
-    return results
+
+
+def parse_rows(
+    rows: Sequence[Sequence],
+    school: str,
+    program: str,
+    rules: Optional[list] = None,
+) -> List[AdvAttendance]:
+    """Extract attendance rows for one school+program from a row matrix."""
+    return [a for a in _iter_attendance(rows, school, rules) if a.program == program]
+
+
+def parse_all(
+    rows: Sequence[Sequence],
+    school: str,
+    rules: Optional[list] = None,
+    only_currently_attending: bool = False,
+) -> List[AdvAttendance]:
+    """Extract attendance for *every* mapped program in the file (one pass).
+
+    Used by the 'Import Students from Advantage' flow so a single upload covers
+    the whole school.  Set `only_currently_attending` to drop other statuses.
+    """
+    out = list(_iter_attendance(rows, school, rules))
+    if only_currently_attending:
+        out = [a for a in out if "attend" in (a.status or "").lower()]
+    return out
 
 
 def available_programs(rows: Sequence[Sequence], rules: Optional[list] = None) -> set:
@@ -176,3 +199,18 @@ def read_file(
     rows = df.values.tolist()
     validate_matrix(rows)
     return parse_rows(rows, school, program, rules)
+
+
+def read_all_file(
+    path: str,
+    school: str,
+    rules: Optional[list] = None,
+    only_currently_attending: bool = False,
+) -> List[AdvAttendance]:
+    """Read a legacy .xls and extract every mapped program (roster import)."""
+    import pandas as pd
+
+    df = pd.read_excel(path, header=None, engine="xlrd")
+    rows = df.values.tolist()
+    validate_matrix(rows)
+    return parse_all(rows, school, rules, only_currently_attending)

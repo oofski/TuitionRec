@@ -1,6 +1,6 @@
 [project]
 name = "ibwrecon"
-version = "0.0.1"
+version = "0.0.2"
 description = "IBW Reconciliation App — offline Windows desktop tuition reconciliation"
 requires-python = ">=3.11"
 readme = "README.md"

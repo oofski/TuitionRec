@@ -1,6 +1,6 @@
 # IBW Reconciliation App
 
-**Version 0.0.1** · Institute of Beauty and Wellness
+**Version 0.0.2** · Institute of Beauty and Wellness
 
 A standalone **Windows desktop application** that replaces the manual monthly
 tuition reconciliation process. Staff upload two reports each month — one from
@@ -27,6 +27,26 @@ carry-forwards, name-match corrections) lives in a single local SQLite file.
 6. Let staff review name matches and edit manual columns in a grid.
 7. Export `IBW_Reconciliation_[YYYY-MM].xlsx` — one sheet per school + program.
 
+### Import Students from Advantage (v0.0.2)
+
+From the Home screen, **Import Students from Advantage** lets you upload a single
+Advantage export, pick the school, and build the whole roster in one step — the
+app scans **every** program-version section in the file (mapping e.g.
+`Cosmetology 2021`, `Cos 2016`, `Pivot Point Updated 10/14` → Cosmetology, and
+skipping IBTC legacy sections). All statuses are imported by default; tick
+**Only Currently Attending** to narrow it. Re-importing updates existing
+students rather than duplicating them.
+
+### Auto-update (v0.0.2)
+
+The app stays offline-first but can check for a newer release on GitHub. The
+check runs on a background thread, never blocks launch, and silently does
+nothing when there's no connection. Use **Check for Updates** on the Home screen
+at any time; when an update is found you get release notes and a direct link to
+the installer. Automatic startup checks can be turned off by setting the
+`auto_update_check` meta flag to `0` (or via the `IBWRECON_UPDATE_REPO`
+environment variable to point at a different release source).
+
 ---
 
 ## Architecture
@@ -46,11 +66,12 @@ ibwrecon/
   service.py                # orchestration + month carry-forward
   excel_writer.py           # consolidated .xlsx output
   baseline.py               # first-run import of existing spreadsheets
+  updater.py                # offline-safe GitHub release check (v0.0.2)
   parsers/
     quickbooks.py           # QB .xlsx parser
-    advantage.py            # Advantage .xls parser
+    advantage.py            # Advantage .xls parser (+ whole-file roster import)
   ui/                       # PyQt6 screens (home, upload, match, grid, summary,
-                            #   roster, baseline)
+                            #   roster, baseline, import-from-Advantage, updates)
 packaging/
   IBWReconApp.spec          # PyInstaller build spec
   installer.iss             # Inno Setup installer script
@@ -113,7 +134,7 @@ pyinstaller --noconfirm packaging/IBWReconApp.spec
 & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DAppVersion=0.0.1 packaging\installer.iss
 ```
 
-The installer is written to `Output\IBWReconApp-Setup-0.0.1.exe`.
+The installer is written to `Output\IBWReconApp-Setup-0.0.2.exe`.
 
 > **Tip:** drop a `packaging/app.ico` into the repo to give the executable and
 > installer a custom icon — the build picks it up automatically if present.
@@ -122,7 +143,7 @@ The installer is written to `Output\IBWReconApp-Setup-0.0.1.exe`.
 
 ## Status & scope
 
-**Implemented in v0.0.1**
+**Implemented**
 
 - Full 28-column reconciliation engine with all guards (spec §5, §6.4, §11).
 - QuickBooks + Advantage parsers with validation and netting rules.
@@ -132,7 +153,9 @@ The installer is written to `Output\IBWReconApp-Setup-0.0.1.exe`.
 - All six screens + roster manager + first-run baseline import.
 - Excel output matching the spec's formatting rules.
 - PyInstaller spec, Inno Setup installer and Windows CI build.
-- 36 passing core-logic / integration tests.
+- **v0.0.2:** one-step "Import Students from Advantage" (all programs, status
+  filter) and an offline-safe auto-update check.
+- 46 passing core-logic / integration tests.
 
 **Deferred (per spec §1 "out of scope" and §12 backlog)**
 

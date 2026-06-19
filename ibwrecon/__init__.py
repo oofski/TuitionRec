@@ -9,6 +9,10 @@ a PyQt6 user interface.  The core logic has no GUI dependencies so it can be
 unit-tested in isolation.
 """
 
-__version__ = "0.0.1"
+__version__ = "0.0.2"
 APP_NAME = "IBWReconApp"
 APP_TITLE = "IBW Reconciliation"
+
+# Repository used by the (best-effort, offline-safe) auto-update check.
+# Overridable at runtime via the IBWRECON_UPDATE_REPO environment variable.
+GITHUB_REPO = "oofski/TuitionRec"

@@ -84,6 +84,9 @@ class HomeScreen(QWidget):
         self.roster_btn = QPushButton("Manage Roster")
         self.roster_btn.clicked.connect(self.window.show_roster)
 
+        self.import_btn = QPushButton("Import Students from Advantage")
+        self.import_btn.clicked.connect(self.window.show_import_advantage)
+
         self.baseline_link = QPushButton("First-time setup — import existing spreadsheets")
         self.baseline_link.setFlat(True)
         self.baseline_link.setStyleSheet("color: #1f3864; text-decoration: underline;")
@@ -91,6 +94,7 @@ class HomeScreen(QWidget):
 
         buttons.addWidget(self.start_btn)
         buttons.addWidget(self.roster_btn)
+        buttons.addWidget(self.import_btn)
         buttons.addStretch(1)
         root.addLayout(buttons)
         root.addWidget(self.baseline_link)
@@ -98,6 +102,19 @@ class HomeScreen(QWidget):
         self.status_lbl = QLabel("")
         self.status_lbl.setStyleSheet("color: #777;")
         root.addWidget(self.status_lbl)
+
+        # Footer: version + manual update check.
+        footer = QHBoxLayout()
+        self.version_lbl = QLabel(f"v{__version__}")
+        self.version_lbl.setStyleSheet("color: #999;")
+        self.update_btn = QPushButton("Check for Updates")
+        self.update_btn.setFlat(True)
+        self.update_btn.setStyleSheet("color: #1f3864;")
+        self.update_btn.clicked.connect(lambda: self.window.check_for_updates(manual=True))
+        footer.addWidget(self.version_lbl)
+        footer.addStretch(1)
+        footer.addWidget(self.update_btn)
+        root.addLayout(footer)
 
         self._refresh_programs(self.school_box.currentText())
 
