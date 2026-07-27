@@ -1,0 +1,1248 @@
+/* ==========================================================================
+   Songbird Hills Golf Club
+   Design system. Native CSS, no build step.
+
+   PALETTE      Forest green + bone + burnt orange. One accent (burnt orange),
+                used identically on every page.
+   TYPE         Bricolage Grotesque (display) + Instrument Sans (text).
+   RADIUS RULE  Two tiers, applied everywhere without exception:
+                  --r      10px  surfaces, images, panels, inputs, table
+                  --r-pill 999px interactive buttons and chips only
+   THEME        Light by default, dark under prefers-color-scheme or a
+                [data-theme] override from the header toggle. The whole page
+                is one theme. Sections tint within the family, they never flip.
+   ICONS        Phosphor Icons (MIT), inlined as an SVG sprite in each page.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tokens
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Surfaces and ink */
+  --bg:          #f6f5f0;
+  --bg-raised:   #fcfbf8;
+  --bg-sunk:     #eeece4;
+  --ink:         #16211b;
+  --ink-soft:    #4a574f;
+  --ink-faint:   #78837c;
+  --line:        #dedcd2;
+  --line-soft:   #e8e6dd;
+
+  /* Brand */
+  --brand:       #1f4433;
+  --brand-hi:    #2e5c45;
+  --brand-ink:   #f3f5f0;   /* text on brand surfaces */
+
+  /* Accent. --accent for graphics and large type, --accent-ink for small
+     text where WCAG AA on --bg needs the darker value. */
+  --accent:      #c2661f;
+  --accent-ink:  #8f4610;
+  --accent-wash: #f6e6d6;
+
+  /* Dark-surface tokens, used by .band--dark and the footer so those blocks
+     read correctly in both themes without duplicating rules. */
+  --dark-bg:     #16241c;
+  --dark-bg-2:   #1d2f24;
+  --dark-ink:    #eef0ea;
+  --dark-ink-soft:#a9b7ae;
+  --dark-line:   #2b3f33;
+  --dark-accent: #e8a165;
+
+  /* Shape */
+  --r:      10px;
+  --r-pill: 999px;
+
+  /* Shadow, tinted to the background hue, never pure black */
+  --shadow-sm: 0 1px 2px rgb(22 33 27 / .06), 0 2px 8px rgb(22 33 27 / .04);
+  --shadow-md: 0 2px 4px rgb(22 33 27 / .05), 0 12px 32px rgb(22 33 27 / .08);
+
+  /* Rhythm */
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --shell:  1280px;
+  --band:   clamp(4.5rem, 9vw, 8rem);
+
+  /* Motion. MOTION_INTENSITY 4: transitions and scroll reveals only. */
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --t:    .32s var(--ease);
+
+  /* Layering */
+  --z-header: 100;
+  --z-menu:   110;
+  --z-drawer: 120;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:         #101613;
+    --bg-raised:  #171f1a;
+    --bg-sunk:    #0b100d;
+    --ink:        #e9e7df;
+    --ink-soft:   #a7b1a9;
+    --ink-faint:  #7d8781;
+    --line:       #2a342e;
+    --line-soft:  #222b26;
+
+    --brand:      #8ecfa9;
+    --brand-hi:   #a6dcbc;
+    --brand-ink:  #0d1611;
+
+    --accent:     #e08a45;
+    --accent-ink: #eda169;
+    --accent-wash:#2a2019;
+
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / .3), 0 2px 8px rgb(0 0 0 / .2);
+    --shadow-md: 0 2px 4px rgb(0 0 0 / .3), 0 12px 32px rgb(0 0 0 / .35);
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:         #101613;
+  --bg-raised:  #171f1a;
+  --bg-sunk:    #0b100d;
+  --ink:        #e9e7df;
+  --ink-soft:   #a7b1a9;
+  --ink-faint:  #7d8781;
+  --line:       #2a342e;
+  --line-soft:  #222b26;
+
+  --brand:      #8ecfa9;
+  --brand-hi:   #a6dcbc;
+  --brand-ink:  #0d1611;
+
+  --accent:     #e08a45;
+  --accent-ink: #eda169;
+  --accent-wash:#2a2019;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / .3), 0 2px 8px rgb(0 0 0 / .2);
+  --shadow-md: 0 2px 4px rgb(0 0 0 / .3), 0 12px 32px rgb(0 0 0 / .35);
+
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------------------------
+   2. Reset and base
+   -------------------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system,
+               "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(1rem, .96rem + .18vw, 1.0625rem);
+  line-height: 1.65;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img, svg, video { display: block; max-width: 100%; }
+img, video { height: auto; }
+
+h1, h2, h3, h4 {
+  font-family: "Bricolage Grotesque", "Instrument Sans", ui-sans-serif,
+               system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.022em;
+  line-height: 1.08;
+  margin: 0 0 .5em;
+  text-wrap: balance;
+}
+
+h1 { font-size: clamp(2.5rem, 1.6rem + 4.2vw, 4.5rem); }
+h2 { font-size: clamp(1.9rem, 1.35rem + 2.5vw, 3.1rem); }
+h3 { font-size: clamp(1.2rem, 1.05rem + .7vw, 1.6rem); letter-spacing: -.015em; }
+h4 { font-size: 1.0625rem; letter-spacing: -.008em; line-height: 1.35; }
+
+p { margin: 0 0 1.1em; max-width: 68ch; text-wrap: pretty; }
+p:last-child { margin-bottom: 0; }
+
+a { color: inherit; text-underline-offset: .18em; }
+
+strong { font-weight: 600; }
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2.5rem 0;
+}
+
+::selection { background: var(--accent); color: #fff; }
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: var(--z-drawer);
+  background: var(--brand);
+  color: var(--brand-ink);
+  padding: .75rem 1.25rem;
+  border-radius: 0 0 var(--r) 0;
+  font-weight: 600;
+}
+.skip:focus { left: 0; }
+
+/* --------------------------------------------------------------------------
+   3. Layout primitives
+   -------------------------------------------------------------------------- */
+
+.shell {
+  width: 100%;
+  max-width: var(--shell);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.shell--narrow { max-width: 900px; }
+
+.band { padding-block: var(--band); }
+.band--tight { padding-block: clamp(3rem, 6vw, 5rem); }
+.band--sunk { background: var(--bg-sunk); }
+.band--raised { background: var(--bg-raised); }
+
+/* One deliberate colour block per page. Not a theme flip: it is a bounded
+   brand surface, the same in light and dark mode. */
+.band--dark {
+  background: var(--dark-bg);
+  color: var(--dark-ink);
+}
+.band--dark h1, .band--dark h2, .band--dark h3, .band--dark h4 { color: var(--dark-ink); }
+.band--dark p { color: var(--dark-ink-soft); }
+.band--dark .lede { color: var(--dark-ink); }
+.band--dark .rule { background: var(--dark-line); }
+.band--dark .kicker { color: var(--dark-accent); }
+
+.stack > * + * { margin-top: 1.1rem; }
+.stack-lg > * + * { margin-top: 2rem; }
+
+.rule {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   4. Type helpers
+   -------------------------------------------------------------------------- */
+
+/* Eyebrow. Rationed: no more than one per three sections on any page. */
+.kicker {
+  display: block;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin-bottom: 1rem;
+}
+
+.lede {
+  font-size: clamp(1.15rem, 1.05rem + .5vw, 1.4rem);
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 40ch;
+}
+
+.muted { color: var(--ink-soft); }
+.small { font-size: .9375rem; line-height: 1.6; }
+.tiny  { font-size: .8125rem; line-height: 1.55; }
+
+.measure { max-width: 62ch; }
+
+.display-num {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.25rem, 1.7rem + 2.6vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.band--dark .display-num { color: var(--dark-accent); }
+
+/* --------------------------------------------------------------------------
+   5. Buttons
+   -------------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  white-space: nowrap;          /* CTA labels never wrap */
+  padding: .8rem 1.5rem;
+  border-radius: var(--r-pill);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: .9375rem;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--t), color var(--t), border-color var(--t),
+              transform .12s var(--ease);
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn .i { width: 1.05em; height: 1.05em; flex: none; }
+
+/* Solid green on bone. In dark mode --brand is the light mint and
+   --brand-ink the near-black, so the pairing stays above AA both ways. */
+.btn--primary {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.btn--primary:hover { background: var(--brand-hi); }
+
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn--ghost:hover { border-color: var(--ink); background: var(--bg-raised); }
+
+/* For use on dark surfaces and over photography. Always carries its own
+   fill or stroke so it never relies on the backdrop for contrast. */
+.btn--light {
+  background: #f6f5f0;
+  color: #16241c;
+}
+.btn--light:hover { background: #fff; }
+
+.btn--outline-light {
+  background: rgb(0 0 0 / .28);
+  color: #fff;
+  border-color: rgb(255 255 255 / .5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.btn--outline-light:hover { background: rgb(0 0 0 / .45); border-color: #fff; }
+
+.btn--sm { padding: .55rem 1.1rem; font-size: .875rem; }
+
+/* Text link with a moving underline */
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size var(--t);
+}
+.link:hover { background-size: 100% 1px; }
+.link .i { width: 1em; height: 1em; transition: transform var(--t); }
+.link:hover .i { transform: translateX(3px); }
+.band--dark .link { color: var(--dark-accent); }
+
+/* --------------------------------------------------------------------------
+   6. Header and navigation
+   Desktop: one line, 5 menus plus a CTA. Height 72px.
+   Every label and URL from the previous site survives inside these menus.
+   -------------------------------------------------------------------------- */
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .header { background: var(--bg); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .header { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+.header__inner {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2.25rem);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  text-decoration: none;
+  color: var(--ink);
+  flex: none;
+  margin-right: auto;
+}
+.brand__mark { width: 30px; height: 30px; color: var(--brand); flex: none; }
+.brand__name {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: -.02em;
+  line-height: 1.05;
+}
+.brand__name span {
+  display: block;
+  font-family: "Instrument Sans", sans-serif;
+  font-weight: 500;
+  font-size: .625rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.nav { display: none; }
+
+@media (min-width: 1060px) {
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: .15rem;
+  }
+}
+
+.nav__item { position: relative; }
+
+.nav__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: .9375rem;
+  font-weight: 500;
+  color: var(--ink);
+  padding: .55rem .7rem;
+  border-radius: var(--r);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--t), color var(--t);
+}
+.nav__btn:hover { background: var(--bg-sunk); }
+.nav__btn[aria-expanded="true"] { background: var(--bg-sunk); }
+.nav__btn .chev {
+  width: .7em; height: .7em;
+  transition: transform var(--t);
+  color: var(--ink-faint);
+}
+.nav__btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+.nav__btn[aria-current="page"],
+.nav__item--active > .nav__btn { color: var(--accent-ink); }
+
+.menu {
+  position: absolute;
+  top: calc(100% + .5rem);
+  left: 0;
+  z-index: var(--z-menu);
+  min-width: 268px;
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-md);
+  padding: .5rem;
+  margin: 0;
+  list-style: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: opacity .2s var(--ease), transform .2s var(--ease),
+              visibility .2s;
+}
+.nav__btn[aria-expanded="true"] + .menu {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.menu a {
+  display: block;
+  padding: .55rem .7rem;
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: .9375rem;
+  line-height: 1.3;
+  transition: background var(--t), color var(--t);
+}
+.menu a small {
+  display: block;
+  font-size: .78125rem;
+  color: var(--ink-faint);
+  margin-top: .1rem;
+}
+.menu a:hover { background: var(--bg-sunk); color: var(--accent-ink); }
+.menu a[aria-current="page"] { color: var(--accent-ink); font-weight: 600; }
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex: none;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background var(--t), border-color var(--t);
+}
+.icon-btn:hover { background: var(--bg-sunk); border-color: var(--ink-faint); }
+.icon-btn .i { width: 18px; height: 18px; }
+
+.header__cta { display: none; }
+@media (min-width: 720px) { .header__cta { display: inline-flex; } }
+
+.burger { display: inline-flex; }
+@media (min-width: 1060px) { .burger { display: none; } }
+
+.theme-toggle .i--sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .i--sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .i--moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .i--sun { display: block; }
+  :root:not([data-theme="light"]) .theme-toggle .i--moon { display: none; }
+}
+
+/* Mobile drawer */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  background: var(--bg);
+  padding: 1.25rem var(--gutter) 3rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity .24s var(--ease), transform .24s var(--ease), visibility .24s;
+}
+.drawer[data-open="true"] { opacity: 1; visibility: visible; transform: none; }
+
+.drawer__top {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.drawer__group { border-top: 1px solid var(--line-soft); padding: 1.25rem 0; }
+.drawer__group h4 {
+  font-family: "Instrument Sans", sans-serif;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: .75rem;
+}
+.drawer__group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+.drawer__group a {
+  display: block;
+  padding: .5rem 0;
+  text-decoration: none;
+  font-size: 1.0625rem;
+  color: var(--ink);
+}
+.drawer__group a[aria-current="page"] { color: var(--accent-ink); font-weight: 600; }
+
+/* --------------------------------------------------------------------------
+   7. Hero
+   Full-bleed photograph, copy left-aligned in the shell. Not centred.
+   Text sits on a directional scrim so it clears AA over any photo.
+   -------------------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  min-height: clamp(520px, 76vh, 760px);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  background: var(--dark-bg);
+}
+
+.hero--short { min-height: clamp(340px, 46vh, 460px); }
+
+.hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hero__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgb(10 20 15 / .86) 0%, rgb(10 20 15 / .45) 42%, rgb(10 20 15 / .12) 78%),
+    linear-gradient(to right, rgb(10 20 15 / .5), transparent 62%);
+}
+
+.hero__body {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  color: #fff;
+}
+
+.hero__body h1 { color: #fff; margin-bottom: .35em; }
+.hero--short .hero__body h1 { margin-bottom: .2em; }
+
+.hero__sub {
+  font-size: clamp(1.05rem, .98rem + .45vw, 1.3rem);
+  line-height: 1.5;
+  color: rgb(255 255 255 / .88);
+  max-width: 46ch;
+  margin-bottom: 1.75rem;
+}
+
+.hero__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+/* Page-header hero for interior pages keeps the same family, less height */
+.hero--short .hero__sub { margin-bottom: 0; max-width: 52ch; }
+
+/* --------------------------------------------------------------------------
+   8. Quick links band. Three destinations, hairline separated, weighted 2:1:1.
+   Not cards, not three equal columns.
+   -------------------------------------------------------------------------- */
+
+.quicklinks {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 860px) {
+  .quicklinks { grid-template-columns: 1.5fr 1fr 1fr; }
+}
+
+.quicklink {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: .4rem;
+  padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.25rem, 3vw, 2.5rem);
+  text-decoration: none;
+  color: var(--ink);
+  border-top: 1px solid var(--line-soft);
+  transition: background var(--t);
+  min-height: 168px;
+}
+.quicklink:first-child { border-top: 0; }
+
+@media (min-width: 860px) {
+  .quicklink { border-top: 0; border-left: 1px solid var(--line-soft); }
+  .quicklink:first-child { border-left: 0; }
+}
+
+.quicklink:hover { background: var(--bg-raised); }
+.quicklink__label {
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.quicklink__title {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 2rem);
+  letter-spacing: -.02em;
+  line-height: 1.1;
+}
+.quicklink__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .9375rem;
+  color: var(--accent-ink);
+  font-weight: 600;
+  margin-top: .35rem;
+}
+.quicklink__meta .i { width: 1em; height: 1em; transition: transform var(--t); }
+.quicklink:hover .quicklink__meta .i { transform: translateX(3px); }
+
+/* --------------------------------------------------------------------------
+   9. Editorial two-column
+   -------------------------------------------------------------------------- */
+
+.editorial {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+@media (min-width: 900px) {
+  .editorial { grid-template-columns: 1.35fr 1fr; align-items: start; }
+  .editorial--flip { grid-template-columns: 1fr 1.35fr; }
+}
+
+.factlist { display: grid; gap: 0; }
+.factlist > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: .85rem 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.factlist > div:last-child { border-bottom: 0; }
+.factlist dt { color: var(--ink-soft); font-size: .9375rem; margin: 0; }
+.factlist dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* --------------------------------------------------------------------------
+   10. Split section: media one side, copy the other
+   -------------------------------------------------------------------------- */
+
+.split {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .split { grid-template-columns: 1fr 1fr; }
+  .split--media-right .split__media { order: 2; }
+}
+
+.split__media {
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--bg-sunk);
+  aspect-ratio: 4 / 3;
+}
+.split__media img { width: 100%; height: 100%; object-fit: cover; }
+
+.split__body { max-width: 52ch; }
+
+/* --------------------------------------------------------------------------
+   11. Bento grid. Cell count always matches content count. At least two
+   cells carry a real image or a tinted surface, never all plain text.
+   -------------------------------------------------------------------------- */
+
+.bento {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .bento { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 1000px) {
+  .bento { grid-template-columns: repeat(6, 1fr); }
+  .bento > .cell--wide  { grid-column: span 4; }
+  .bento > .cell--third { grid-column: span 2; }
+  .bento > .cell--half  { grid-column: span 3; }
+  .bento > .cell--full  { grid-column: span 6; min-height: 0; }
+}
+
+/* The full-width cell is a banner, so it lays out horizontally where there
+   is room rather than stretching one short paragraph across six columns. */
+@media (min-width: 1000px) {
+  .bento > .cell--full {
+    flex-direction: row;
+    align-items: center;
+    gap: 2.5rem;
+  }
+  .bento > .cell--full h3 { flex: none; max-width: 20ch; }
+  .bento > .cell--full p { flex: 1; }
+  .bento > .cell--full .cell__foot { margin: 0; padding: 0; flex: none; }
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: clamp(1.5rem, 2.5vw, 2rem);
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+  text-decoration: none;
+  color: inherit;
+  min-height: 200px;
+  overflow: hidden;
+  transition: border-color var(--t), transform var(--t), box-shadow var(--t);
+}
+
+a.cell:hover {
+  border-color: var(--ink-faint);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.cell h3 { margin: 0; }
+.cell p { color: var(--ink-soft); font-size: .9375rem; margin: 0; }
+.cell__foot {
+  margin-top: auto;
+  padding-top: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+.cell__foot .i { width: 1em; height: 1em; transition: transform var(--t); }
+a.cell:hover .cell__foot .i { transform: translateX(3px); }
+
+/* Photo-backed cell */
+.cell--photo { min-height: 280px; justify-content: flex-end; border: 0; }
+.cell--photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.cell--photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top,
+              rgb(10 20 15 / .92) 0%,
+              rgb(10 20 15 / .78) 34%,
+              rgb(10 20 15 / .34) 68%,
+              rgb(10 20 15 / .1) 100%);
+  z-index: 1;
+}
+
+/* The copy sits at the foot of the card where the scrim is darkest. Without
+   this the auto margin on .cell__foot would push the heading up into the
+   bright part of the picture and the white text would fail contrast. */
+.cell--photo .cell__foot { margin-top: 0; padding-top: .75rem; }
+.cell--photo > * { position: relative; z-index: 2; }
+.cell--photo h3, .cell--photo p { color: #fff; }
+.cell--photo p { color: rgb(255 255 255 / .82); }
+.cell--photo .cell__foot { color: #fff; }
+
+/* Tinted cell */
+.cell--tint {
+  background: var(--accent-wash);
+  border-color: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.cell--brand {
+  background: var(--dark-bg-2);
+  border-color: var(--dark-line);
+  color: var(--dark-ink);
+}
+.cell--brand h3 { color: var(--dark-ink); }
+.cell--brand p { color: var(--dark-ink-soft); }
+.cell--brand .cell__foot { color: var(--dark-accent); }
+.cell--brand .display-num { color: var(--dark-accent); }
+
+/* --------------------------------------------------------------------------
+   12. Scorecard table. Genuinely tabular data, so a table is correct.
+   Hairlines only under the head and above the total row.
+   -------------------------------------------------------------------------- */
+
+.tablewrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg-raised);
+  -webkit-overflow-scrolling: touch;
+}
+
+.card-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: .9375rem;
+}
+
+.card-table th, .card-table td {
+  padding: .7rem .55rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.card-table thead th {
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  border-bottom: 1px solid var(--line);
+}
+
+.card-table th[scope="row"] {
+  text-align: left;
+  font-weight: 600;
+  padding-left: 1rem;
+  color: var(--ink);
+}
+
+.card-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--bg-sunk) 55%, transparent); }
+
+.card-table tfoot td, .card-table tfoot th {
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+}
+
+.card-table .is-out { color: var(--accent-ink); font-weight: 700; }
+
+/* --------------------------------------------------------------------------
+   13. Hole list, used on the Front 9 and Back 9 pages
+   -------------------------------------------------------------------------- */
+
+.holes {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px)  { .holes { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1040px) { .holes { grid-template-columns: repeat(3, 1fr); } }
+
+.hole {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 1.25rem;
+  align-items: baseline;
+  padding: 1.35rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg-raised);
+}
+.hole__no {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.hole__par {
+  font-size: .8125rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.hole__yards {
+  grid-column: 1 / -1;
+  margin-top: .75rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  gap: 1.25rem;
+  font-size: .875rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.hole__yards b { color: var(--ink); font-weight: 600; }
+
+/* --------------------------------------------------------------------------
+   14. Grouped detail blocks. Used instead of long bulleted lists.
+   -------------------------------------------------------------------------- */
+
+.groups { display: grid; gap: clamp(2rem, 4vw, 3.25rem); }
+@media (min-width: 880px) { .groups--2 { grid-template-columns: repeat(2, 1fr); } }
+
+.group__head {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1.1rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid var(--line);
+}
+.group__head .i { width: 20px; height: 20px; color: var(--accent); flex: none; }
+.group__head h3 { margin: 0; }
+
+.group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.group li { display: flex; gap: .7rem; align-items: flex-start; color: var(--ink-soft); }
+.group li .i { width: 17px; height: 17px; margin-top: .28rem; color: var(--accent); flex: none; }
+.group li b { color: var(--ink); font-weight: 600; }
+
+/* --------------------------------------------------------------------------
+   15. Programme rows. Used for leagues, clinics, junior sessions, events.
+   Grouped chunks rather than a hairline under every row.
+   -------------------------------------------------------------------------- */
+
+.rows { display: grid; gap: 1rem; }
+
+.row {
+  display: grid;
+  gap: .35rem 2rem;
+  padding: 1.5rem clamp(1.25rem, 2.5vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg-raised);
+}
+
+@media (min-width: 780px) {
+  .row {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+.row__title { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; font-size: 1.2rem; letter-spacing: -.015em; }
+.row__note { color: var(--ink-soft); font-size: .9375rem; }
+.row__price {
+  font-weight: 700;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   16. Notice. Used to mark information the club should confirm.
+   -------------------------------------------------------------------------- */
+
+.notice {
+  display: flex;
+  gap: .9rem;
+  padding: 1.15rem 1.35rem;
+  border-radius: var(--r);
+  background: var(--accent-wash);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  color: var(--ink);
+  font-size: .9375rem;
+  line-height: 1.55;
+}
+.notice .i { width: 20px; height: 20px; color: var(--accent-ink); flex: none; margin-top: .1rem; }
+.notice p { margin: 0; max-width: none; }
+.notice a { color: var(--accent-ink); font-weight: 600; }
+
+/* --------------------------------------------------------------------------
+   17. Contact strip
+   -------------------------------------------------------------------------- */
+
+.contact-grid { display: grid; gap: clamp(1.75rem, 3.5vw, 3rem); }
+@media (min-width: 760px)  { .contact-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1080px) { .contact-grid { grid-template-columns: repeat(4, 1fr); } }
+
+.contact-item h4 {
+  font-family: "Instrument Sans", sans-serif;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: .6rem;
+}
+.contact-item a { color: var(--ink); text-decoration: none; }
+.contact-item a:hover { color: var(--accent-ink); }
+.contact-item p { font-size: 1.0625rem; line-height: 1.5; }
+
+.band--dark .contact-item h4 { color: var(--dark-ink-soft); }
+.band--dark .contact-item a { color: var(--dark-ink); }
+.band--dark .contact-item a:hover { color: var(--dark-accent); }
+
+/* --------------------------------------------------------------------------
+   18. Forms
+   Labels above inputs, helper below the label, errors below the field.
+   All text passes AA against --bg-raised in both modes.
+   -------------------------------------------------------------------------- */
+
+.form { display: grid; gap: 1.35rem; max-width: 640px; }
+.field { display: grid; gap: .4rem; }
+.field label { font-weight: 600; font-size: .9375rem; }
+.field .hint { font-size: .8125rem; color: var(--ink-soft); }
+.field .err { font-size: .8125rem; color: #b3261e; }
+:root[data-theme="dark"] .field .err { color: #f2b8b5; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .field .err { color: #f2b8b5; }
+}
+
+.field input, .field select, .field textarea {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: .75rem .9rem;
+  width: 100%;
+  transition: border-color var(--t), box-shadow var(--t);
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--ink-faint); }
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--accent-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.field textarea { min-height: 150px; resize: vertical; }
+
+.form__status {
+  display: none;
+  padding: 1rem 1.25rem;
+  border-radius: var(--r);
+  font-size: .9375rem;
+}
+.form__status[data-state="ok"] {
+  display: block;
+  background: color-mix(in srgb, var(--brand) 14%, var(--bg-raised));
+  border: 1px solid color-mix(in srgb, var(--brand) 34%, transparent);
+}
+.form__status[data-state="err"] {
+  display: block;
+  background: var(--accent-wash);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+/* --------------------------------------------------------------------------
+   19. Footer. Carries the complete site map so no previous link is lost.
+   -------------------------------------------------------------------------- */
+
+.footer {
+  background: var(--dark-bg);
+  color: var(--dark-ink);
+  padding-block: clamp(3.5rem, 6vw, 5.5rem) 2rem;
+}
+
+.footer__top {
+  display: grid;
+  gap: clamp(2.25rem, 4vw, 3.5rem);
+  padding-bottom: 3rem;
+  border-bottom: 1px solid var(--dark-line);
+}
+
+@media (min-width: 780px)  { .footer__top { grid-template-columns: 1.4fr 1fr 1fr; } }
+@media (min-width: 1080px) { .footer__top { grid-template-columns: 1.5fr repeat(4, 1fr); } }
+
+.footer__brand .brand__name { color: var(--dark-ink); }
+.footer__brand .brand__name span { color: var(--dark-ink-soft); }
+.footer__brand .brand__mark { color: var(--dark-accent); }
+.footer__brand p { color: var(--dark-ink-soft); font-size: .9375rem; max-width: 34ch; margin-top: 1.1rem; }
+
+.footer h4 {
+  font-family: "Instrument Sans", sans-serif;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--dark-ink-soft);
+  margin-bottom: 1rem;
+}
+
+.footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+.footer a {
+  color: var(--dark-ink);
+  text-decoration: none;
+  font-size: .9375rem;
+  transition: color var(--t);
+}
+.footer a:hover { color: var(--dark-accent); }
+
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 2rem;
+  font-size: .8125rem;
+  color: var(--dark-ink-soft);
+}
+
+.social { display: flex; gap: .5rem; }
+.social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px; height: 38px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--dark-line);
+  color: var(--dark-ink);
+  transition: background var(--t), border-color var(--t);
+}
+.social a:hover { background: var(--dark-bg-2); border-color: var(--dark-accent); }
+.social .i { width: 17px; height: 17px; }
+
+/* --------------------------------------------------------------------------
+   20. Motion. MOTION_INTENSITY 4.
+   Reveals are driven by IntersectionObserver toggling [data-inview],
+   never by a scroll event listener. Everything collapses under
+   prefers-reduced-motion.
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .7s var(--ease), transform .7s var(--ease);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal][data-inview="true"] { opacity: 1; transform: none; }
+
+  .hero__media img {
+    animation: hero-settle 1.4s var(--ease) both;
+  }
+  @keyframes hero-settle {
+    from { transform: scale(1.06); opacity: .6; }
+    to   { transform: scale(1);    opacity: 1; }
+  }
+}
+
+/* Anything JS never reaches stays visible. */
+.no-js [data-reveal] { opacity: 1; transform: none; }
+
+/* --------------------------------------------------------------------------
+   21. Print
+   -------------------------------------------------------------------------- */
+
+@media print {
+  .header, .footer, .drawer, .hero__media, .quicklinks { display: none !important; }
+  body { background: #fff; color: #000; }
+  .band { padding-block: 1.5rem; }
+}
